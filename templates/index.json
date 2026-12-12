@@ -83,19 +83,6 @@
         "button_link": "shopify://collections/unisexe"
       }
     },
-    "custom_best_sellers_iJr7w9": {
-      "type": "custom-best-sellers",
-      "name": "Best Sellers",
-      "settings": {
-        "color_scheme": "light",
-        "eyebrow": "Inspirations",
-        "title": "Notre sélection",
-        "collection": "notre-selection",
-        "products_count": 4,
-        "cta_label": "Voir tous les produits",
-        "cta_url": "shopify://collections/notre-selection"
-      }
-    },
     "custom_categories_x3e7Xi": {
       "type": "custom-categories",
       "blocks": {
@@ -161,9 +148,10 @@
       "type": "apps",
       "blocks": {
         "google_reviews_rocket_app_block_4e3GNE": {
-          "type": "shopify://apps/google-reviews-rocket/blocks/app-block/d11c8893-a181-4aff-a280-7446d42cec3b",
+          "type": "shopify://apps/ec-google-reviews/blocks/app-block/d11c8893-a181-4aff-a280-7446d42cec3b",
           "settings": {
-            "widget_layout": "default"
+            "widget_layout": "default",
+            "review_source": "primary"
           }
         },
         "gsc_instagram_feed_instafeed_cAzQCz": {
@@ -184,7 +172,6 @@
     "hero",
     "best_sellers",
     "custom_categories_JBMqzF",
-    "custom_best_sellers_iJr7w9",
     "custom_categories_x3e7Xi",
     "1777970573218aaab4"
   ]
