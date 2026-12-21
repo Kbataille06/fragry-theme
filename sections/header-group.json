@@ -15,7 +15,7 @@
       "type": "custom-marquee",
       "name": "Texte Défilant (Marquee)",
       "settings": {
-        "text": "✨ -20% SUR VOTRE PREMIÈRE COMMANDE ✨ ✦ LIVRAISON OFFERTE DÈS 59€ D’ACHAT ✦",
+        "text": "✨ -20% SUR VOTRE PREMIÈRE COMMANDE ✨ ✦ LIVRAISON OFFERTE DÈS 59€ D’ACHAT. ✦",
         "show_separator": true,
         "speed": 44,
         "direction": "left",
