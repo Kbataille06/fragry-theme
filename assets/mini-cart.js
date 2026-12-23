@@ -296,6 +296,10 @@
   /* ──────────────────────────────────────────
      ADD TO CART global (déclenché par Best Sellers et autres sections)
   ────────────────────────────────────────── */
+ window.kmRefreshAndOpenCart = async function () {
+  await refreshCartDrawer();
+  openCart();
+};
   window.fragryAddToCart = function (variantId, btn, quantity = 1) {
     if (!variantId || (btn && btn.disabled)) return;
 
