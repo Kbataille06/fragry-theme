@@ -96,7 +96,15 @@
         {% endif %}
         {{ product.price | money }}
       </p>
-      {% if product.available %}
+      {% if product.available and product.variants.size > 1 %}
+  <button
+    type="button"
+    class="km-col-card__atc km-scent-trigger"
+    data-km-scent-handle="{{ product.handle | escape }}"
+  >
+    Choisir les senteurs
+  </button>
+{% elsif product.available %}
         <button
           type="button"
           class="km-col-card__atc"
