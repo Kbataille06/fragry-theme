@@ -1,0 +1,497 @@
+
+<style>
+  .km-scent-trigger {
+    background: #111 !important;
+    color: #d4af37 !important;
+    border: 1px solid #d4af37 !important;
+    border-radius: 6px;
+    width: auto !important;
+    height: auto !important;
+    padding: 10px 12px !important;
+    font-size: 12px;
+    white-space: normal;
+    cursor: pointer;
+  }
+
+  #km-scent-dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    padding: 0;
+    width: min(440px, 100%);
+    height: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: #fff;
+    color: #171717;
+    border: none;
+    box-shadow: -10px 0 40px #0003;
+    font-family: inherit;
+    overflow: hidden;
+  }
+
+  #km-scent-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #km-scent-dialog::backdrop {
+    background: rgba(0,0,0,.35);
+  }
+
+  html:has(#km-scent-dialog[open]) {
+    overflow: hidden;
+  }
+
+  #km-scent-dialog * {
+    box-sizing: border-box;
+  }
+
+  .km-scent-header {
+    background: #111;
+    color: #d4af37;
+    padding: 24px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .km-scent-header h2 {
+    color: #d4af37;
+    font-size: 22px;
+    margin: 0;
+  }
+
+  #km-scent-product {
+    color: #eee;
+    font-size: 13px;
+    margin: 8px 0 0;
+  }
+
+  #km-scent-close {
+    border: none;
+    background: transparent;
+    color: #d4af37;
+    font-size: 28px;
+    cursor: pointer;
+  }
+
+  #km-scent-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px;
+  }
+
+  .km-scent-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e8e4dc;
+  }
+
+  .km-scent-row img {
+    width: 58px;
+    height: 76px;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+
+  .km-scent-info {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .km-scent-price {
+    display: block;
+    margin-top: 6px;
+    color: #80621b;
+    font-weight: bold;
+  }
+
+  .km-scent-qty {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .km-scent-qty button {
+    width: 30px;
+    height: 30px;
+    border: 1px solid #d4af37;
+    border-radius: 50%;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .km-scent-qty button:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+
+  .km-scent-footer {
+    padding: 20px;
+    border-top: 1px solid #ddd;
+    background: #faf8f3;
+  }
+
+  .km-scent-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 16px;
+  }
+
+  #km-scent-add {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 6px;
+    background: #111;
+    color: #d4af37;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  #km-scent-add:disabled {
+    opacity: .45;
+    cursor: default;
+  }
+
+  #km-scent-message {
+    font-size: 13px;
+    margin: 12px 0 0;
+  }
+
+  #km-scent-cart-link {
+    color: #80621b;
+    text-decoration: underline;
+  }
+</style>
+
+<dialog id="km-scent-dialog"
+  aria-labelledby="km-scent-heading">
+
+  <div class="km-scent-header">
+    <div>
+      <h2 id="km-scent-heading">
+        Choisir vos senteurs
+      </h2>
+      <p id="km-scent-product"></p>
+    </div>
+
+    <button id="km-scent-close"
+      type="button" aria-label="Fermer">
+      &times;
+    </button>
+  </div>
+
+  <div id="km-scent-list"></div>
+
+  <div class="km-scent-footer">
+    <div class="km-scent-total">
+      <span>Total</span>
+      <span id="km-scent-total">0,00 €</span>
+    </div>
+
+    <button id="km-scent-add"
+      type="button" disabled>
+      Ajouter au panier
+    </button>
+
+    <p id="km-scent-message"
+      role="status"></p>
+
+    <a id="km-scent-cart-link"
+      href="{{ routes.cart_url }}" hidden>
+      Vérifier mon panier
+    </a>
+  </div>
+
+</dialog>
+
+<script>
+(function () {
+  const panel =
+    document.getElementById('km-scent-dialog');
+
+  if (!panel) return;
+
+  const list =
+    document.getElementById('km-scent-list');
+  const title =
+    document.getElementById('km-scent-product');
+  const total =
+    document.getElementById('km-scent-total');
+  const add =
+    document.getElementById('km-scent-add');
+  const close =
+    document.getElementById('km-scent-close');
+  const message =
+    document.getElementById('km-scent-message');
+  const cartLink =
+    document.getElementById('km-scent-cart-link');
+
+  const root =
+    window.Shopify?.routes?.root || '/';
+
+  const currency =
+    {{ cart.currency.iso_code | default: 'EUR' | json }};
+
+  let rows = [];
+  let busy = false;
+  let blocked = false;
+  let version = 0;
+
+  function money(cents) {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: currency
+    }).format(cents / 100);
+  }
+
+  function update() {
+    let count = 0;
+    let amount = 0;
+
+    rows.forEach(function (row) {
+      count += row.quantity;
+      amount += row.quantity * row.variant.price;
+
+      row.counter.textContent = row.quantity;
+
+      row.minus.disabled =
+        busy || blocked || row.quantity === 0;
+
+      row.plus.disabled =
+        busy || blocked || !row.variant.available;
+    });
+
+    total.textContent = money(amount);
+    add.disabled = busy || blocked || count === 0;
+    close.disabled = busy;
+
+    add.textContent = busy
+      ? 'Ajout en cours...'
+      : 'Ajouter au panier (' + count + ')';
+  }
+
+  function element(tag, className, value) {
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+
+    if (value !== undefined) {
+      node.textContent = value;
+    }
+
+    return node;
+  }
+
+  function renderVariant(variant, product) {
+    const row = element('div', 'km-scent-row');
+
+    const image =
+      variant.featured_image?.src ||
+      product.featured_image;
+
+    if (typeof image === 'string' && image) {
+      const img = element('img');
+      img.src = image;
+      img.alt = '';
+      img.loading = 'lazy';
+      row.appendChild(img);
+    }
+
+    const info = element('div', 'km-scent-info');
+    info.appendChild(
+      element('strong', '', variant.title)
+    );
+
+    info.appendChild(
+      element('span', 'km-scent-price',
+        money(variant.price))
+    );
+
+    if (!variant.available) {
+      info.appendChild(
+        element('small', '', 'Rupture de stock')
+      );
+    }
+
+    row.appendChild(info);
+
+    const controls = element('div', 'km-scent-qty');
+
+    const minus = element('button', '', '−');
+    const plus = element('button', '', '+');
+    const counter = element('span', '', '0');
+
+    minus.type = 'button';
+    plus.type = 'button';
+
+    minus.setAttribute(
+      'aria-label', 'Retirer ' + variant.title
+    );
+
+    plus.setAttribute(
+      'aria-label', 'Ajouter ' + variant.title
+    );
+
+    const item = {
+      variant: variant,
+      quantity: 0,
+      counter: counter,
+      minus: minus,
+      plus: plus
+    };
+
+    minus.addEventListener('click', function () {
+      if (item.quantity > 0) item.quantity--;
+      update();
+    });
+
+    plus.addEventListener('click', function () {
+      if (variant.available) item.quantity++;
+      update();
+    });
+
+    controls.append(minus, counter, plus);
+    row.appendChild(controls);
+    list.appendChild(row);
+    rows.push(item);
+  }
+
+  async function openPicker(handle) {
+    const current = ++version;
+
+    rows = [];
+    busy = false;
+    blocked = false;
+
+    list.replaceChildren();
+    title.textContent = 'Chargement...';
+    message.textContent = '';
+    cartLink.hidden = true;
+
+    update();
+
+    if (!panel.open) panel.showModal();
+
+    try {
+      const response = await fetch(
+        root + 'products/' +
+        encodeURIComponent(handle) + '.js'
+      );
+
+      if (!response.ok) throw new Error();
+
+      const product = await response.json();
+
+      if (current !== version || !panel.open) return;
+
+      title.textContent = product.title;
+
+      product.variants.forEach(function (variant) {
+        renderVariant(variant, product);
+      });
+
+      update();
+
+    } catch (error) {
+      if (current !== version || !panel.open) return;
+
+      title.textContent = '';
+      message.textContent =
+        'Impossible de charger les senteurs.';
+    }
+  }
+
+  document.addEventListener('click', function (event) {
+    const button = event.target.closest(
+      '[data-km-scent-handle]'
+    );
+
+    if (!button) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    openPicker(button.dataset.kmScentHandle);
+  }, true);
+
+  close.addEventListener('click', function () {
+    if (!busy) panel.close();
+  });
+
+  panel.addEventListener('click', function (event) {
+    if (event.target === panel && !busy) {
+      panel.close();
+    }
+  });
+
+  panel.addEventListener('cancel', function (event) {
+    if (busy) event.preventDefault();
+  });
+
+  add.addEventListener('click', async function () {
+    if (busy || blocked) return;
+
+    const items = rows
+      .filter(row => row.quantity > 0)
+      .map(row => ({
+        id: row.variant.id,
+        quantity: row.quantity
+      }));
+
+    if (!items.length) return;
+
+    busy = true;
+    message.textContent = '';
+    update();
+
+    try {
+      const response = await fetch(root + 'cart/add.js', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ items: items })
+      });
+
+      if (!response.ok) throw new Error();
+
+    } catch (error) {
+      busy = false;
+      blocked = true;
+      message.textContent =
+        'Ajout non confirmé. Vérifiez votre panier avant de réessayer.';
+      cartLink.hidden = false;
+      update();
+      return;
+    }
+
+    busy = false;
+    blocked = true;
+    rows.forEach(row => row.quantity = 0);
+    update();
+    panel.close();
+
+    try {
+      await window.kmRefreshAndOpenCart();
+    } catch (error) {
+      panel.showModal();
+      message.textContent =
+        'Articles ajoutés. Consultez votre panier.';
+      cartLink.hidden = false;
+    }
+  });
+})();
+</script>
